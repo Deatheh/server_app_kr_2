@@ -1,0 +1,272 @@
+basePath: /
+definitions:
+  handler.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  handler.Headers:
+    properties:
+      accept_language:
+        example: en-US,en;q=0.9,es;q=0.8
+        type: string
+      user_agent:
+        example: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+          like Gecko) Chrome/91.0.4472.124 Safari/537.36
+        type: string
+    type: object
+  handler.Info:
+    properties:
+      header:
+        $ref: '#/definitions/handler.Headers'
+      message:
+        type: string
+    type: object
+  handler.Product:
+    properties:
+      category:
+        example: Electronics
+        type: string
+      name:
+        example: Smartphone
+        type: string
+      price:
+        example: 599.99
+        type: number
+      product_id:
+        example: 123
+        type: integer
+    type: object
+  handler.User:
+    properties:
+      age:
+        example: 18
+        type: integer
+      email:
+        example: example@ya.ru
+        type: string
+      is_subscribed:
+        example: true
+        type: boolean
+      name:
+        example: Даня
+        type: string
+    type: object
+  handler.UserReg:
+    properties:
+      password:
+        example: password123
+        type: string
+      username:
+        example: user123
+        type: string
+    type: object
+info:
+  contact: {}
+  title: Server App KR2
+  version: "1.0"
+paths:
+  /best_login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Данные пользователя
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UserReg'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Успешный ответ
+          schema:
+            type: string
+        "400":
+          description: Некорректный запрос
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "401":
+          description: Не удалось авторизироваться
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Пользователь не найден
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Авторизация
+  /create_user:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Данные пользователя
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/handler.User'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Успешный ответ
+          schema:
+            $ref: '#/definitions/handler.User'
+        "400":
+          description: Некорректный запрос
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Создание пользователя
+  /headers:
+    get:
+      responses:
+        "200":
+          description: Успешный ответ
+          schema:
+            $ref: '#/definitions/handler.Headers'
+        "400":
+          description: Некорректный запрос
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Вывод заголовков
+  /info:
+    get:
+      responses:
+        "200":
+          description: Успешный ответ
+          schema:
+            $ref: '#/definitions/handler.Info'
+        "400":
+          description: Некорректный запрос
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Вывод заголовков с сообщением
+  /login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Данные пользователя
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/handler.UserReg'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Успешный ответ
+          schema:
+            type: string
+        "400":
+          description: Некорректный запрос
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "401":
+          description: Не удалось авторизироваться
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Пользователь не найден
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Авторизация
+  /product/{product_id}:
+    get:
+      parameters:
+      - description: ID продукта
+        example: 1
+        in: path
+        name: product_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Успешный ответ
+          schema:
+            $ref: '#/definitions/handler.Product'
+        "400":
+          description: Некорректный запрос
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Продукт не найден
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Получение продукта по id
+  /products/search:
+    get:
+      parameters:
+      - description: Часть названия продукта
+        example: '"Smartph"'
+        in: query
+        name: keyword
+        required: true
+        type: string
+      - description: категория товара
+        example: '"Electronics"'
+        in: query
+        name: category
+        type: string
+      - description: Макисмальное количество выведенных записей
+        example: '"10"'
+        in: query
+        name: limit
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Успешный ответ
+          schema:
+            items:
+              $ref: '#/definitions/handler.Product'
+            type: array
+        "400":
+          description: Некорректный запрос
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Продукт не найден
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Получение продукта по фильтрам
+  /profile:
+    get:
+      responses:
+        "200":
+          description: Успешный ответ
+          schema:
+            type: string
+        "401":
+          description: Не удалось авторизироваться
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Пользователь не найден
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Информация о пользователя с улучщенной проверкой
+  /user:
+    get:
+      responses:
+        "200":
+          description: Успешный ответ
+          schema:
+            type: string
+        "401":
+          description: Не удалось авторизироваться
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+        "404":
+          description: Пользователь не найден
+          schema:
+            $ref: '#/definitions/handler.ErrorResponse'
+      summary: Информация о пользователя
+swagger: "2.0"
